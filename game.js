@@ -41,14 +41,27 @@ const wildlife = [
 ];
 
 function createWaste() {
-    waste = [
-        { x: 250, y: 100, emoji: "🧴" },
-        { x: 400, y: 180, emoji: "🥤" },
-        { x: 550, y: 300, emoji: "🛍️" },
-        { x: 700, y: 120, emoji: "🧃" },
-        { x: 350, y: 380, emoji: "🥫" },
-        { x: 750, y: 400, emoji: "🧴" }
-    ];
+    if (level === 1) {
+        waste = [
+            { x: 250, y: 100, emoji: "🧴" },
+            { x: 400, y: 180, emoji: "🥤" },
+            { x: 550, y: 300, emoji: "🛍️" },
+            { x: 700, y: 120, emoji: "🧃" },
+            { x: 350, y: 380, emoji: "🥫" },
+            { x: 750, y: 400, emoji: "🧴" }
+        ];
+    } else {
+        waste = [
+            { x: 180, y: 120, emoji: "🧴" },
+            { x: 350, y: 90, emoji: "🥤" },
+            { x: 520, y: 200, emoji: "🛍️" },
+            { x: 700, y: 250, emoji: "🧃" },
+            { x: 300, y: 400, emoji: "🥫" },
+            { x: 780, y: 400, emoji: "🧴" },
+            { x: 600, y: 80, emoji: "🥤" },
+            { x: 450, y: 350, emoji: "🛍️" }
+        ];
+    }
 }
 
 function updateScore() {
@@ -96,13 +109,32 @@ function movePlayer() {
 }
 
 function completeLevel() {
-    gameState = "levelComplete";
-
     clearInterval(timerInterval);
     timerInterval = null;
 
-    messageDisplay.textContent =
-        "Congratulations! Level 1 Completed! Score: " + score;
+    if (level === 1) {
+        level = 2;
+        gameState = "ready";
+        collectedWaste = 0;
+        timeLeft = 120;
+
+        player.x = 100;
+        player.y = 220;
+
+        createWaste();
+        updateScore();
+
+        levelDisplay.textContent = level;
+        timerDisplay.textContent = timeLeft;
+
+        messageDisplay.textContent =
+            "Level 1 Completed! Level 2 Unlocked! Click Start Game.";
+    } else {
+        gameState = "levelComplete";
+
+        messageDisplay.textContent =
+            "Congratulations! All Levels Completed! Score: " + score;
+    }
 }
 
 function checkWasteCollision() {
@@ -120,7 +152,9 @@ function checkWasteCollision() {
                 "Waste collected: " + collectedWaste +
                 " | Score: " + score;
 
-            if (collectedWaste === 6) {
+            const target = level === 1 ? 6 : 8;
+
+            if (collectedWaste === target) {
                 completeLevel();
                 return;
             }
@@ -215,7 +249,8 @@ document.addEventListener("keyup", function(event) {
 startBtn.addEventListener("click", function() {
     if (gameState === "ready") {
         gameState = "playing";
-        messageDisplay.textContent = "Collect all 6 waste items!";
+        messageDisplay.textContent =
+            "Level " + level + ": Collect all the waste!";
         startTimer();
     }
 });
@@ -227,6 +262,7 @@ restartBtn.addEventListener("click", function() {
     gameState = "ready";
     score = 0;
     collectedWaste = 0;
+    level = 1;
     timeLeft = 120;
 
     player.x = 100;
