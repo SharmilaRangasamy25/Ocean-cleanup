@@ -218,8 +218,10 @@ function updateDisplay() {
 }
 
 function completeLevel() {
+    gameRunning = false;
+    clearInterval(timerInterval);
+
     if (level === 1) {
-        gameRunning = false;
         level = 2;
 
         messageDisplay.textContent =
@@ -233,12 +235,12 @@ function completeLevel() {
 
         createWaste();
         updateDisplay();
+
     } else {
-        gameRunning = false;
         levelComplete = true;
 
         messageDisplay.textContent =
-            "Congratulations! Ocean Cleanup Completed!";
+            "🏆 YOU WIN! Ocean Cleanup Completed! Final Score: " + score;
     }
 }
 
