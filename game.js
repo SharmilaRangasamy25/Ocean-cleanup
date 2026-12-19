@@ -19,6 +19,16 @@ const player = {
 
 const keys = {};
 
+// Floating waste objects
+const wastes = [
+    { x: 250, y: 100, type: "🧴" },
+    { x: 420, y: 180, type: "🥫" },
+    { x: 650, y: 100, type: "🧴" },
+    { x: 350, y: 350, type: "🥤" },
+    { x: 750, y: 370, type: "🥫" },
+    { x: 550, y: 280, type: "🧴" }
+];
+
 // Ocean background
 function drawOcean() {
 
@@ -45,7 +55,7 @@ function drawOcean() {
     }
 }
 
-// Draw player
+// Draw player boat
 function drawPlayer() {
 
     ctx.fillStyle = "#ff9f1c";
@@ -67,6 +77,22 @@ function drawPlayer() {
     ctx.fillStyle = "red";
     ctx.fillRect(player.x + 42, player.y - 17, 3, 15);
     ctx.fillRect(player.x + 45, player.y - 17, 12, 7);
+}
+
+// Draw floating waste
+function drawWaste() {
+
+    ctx.font = "30px Arial";
+    ctx.textAlign = "center";
+
+    for (let waste of wastes) {
+
+        ctx.fillText(
+            waste.type,
+            waste.x,
+            waste.y
+        );
+    }
 }
 
 // Move player
@@ -111,7 +137,7 @@ function checkBoundary() {
     }
 }
 
-// Keyboard controls
+// Keyboard events
 document.addEventListener("keydown", function(event) {
     keys[event.key] = true;
 });
@@ -148,12 +174,14 @@ function drawGame() {
         );
 
         drawPlayer();
+        drawWaste();
     }
 
     if (gameState === "playing") {
 
         movePlayer();
         drawPlayer();
+        drawWaste();
     }
 
     requestAnimationFrame(drawGame);
@@ -165,7 +193,7 @@ function startGame() {
     gameState = "playing";
 
     document.getElementById("message").textContent =
-        "Use Arrow Keys or WASD to move your boat!";
+        "Collect the floating waste and save the ocean!";
 }
 
 // Restart game
@@ -203,7 +231,7 @@ document.getElementById("restartBtn").addEventListener(
     restartGame
 );
 
-// Start animation
+// Initial display
 drawGame();
 
-console.log("Boundary Collision Ready!");
+console.log("Floating Waste Created!");
