@@ -14,6 +14,7 @@ let score = 0;
 let level = 1;
 let timeLeft = 120;
 let collectedWaste = 0;
+let timerInterval = null;
 
 const player = {
     x: 100,
@@ -24,7 +25,6 @@ const player = {
 };
 
 const keys = {};
-
 let waste = [];
 
 function createWaste() {
@@ -57,21 +57,10 @@ function drawWaste() {
 }
 
 function movePlayer() {
-    if (keys["ArrowUp"] || keys["w"]) {
-        player.y -= player.speed;
-    }
-
-    if (keys["ArrowDown"] || keys["s"]) {
-        player.y += player.speed;
-    }
-
-    if (keys["ArrowLeft"] || keys["a"]) {
-        player.x -= player.speed;
-    }
-
-    if (keys["ArrowRight"] || keys["d"]) {
-        player.x += player.speed;
-    }
+    if (keys["ArrowUp"] || keys["w"]) player.y -= player.speed;
+    if (keys["ArrowDown"] || keys["s"]) player.y += player.speed;
+    if (keys["ArrowLeft"] || keys["a"]) player.x -= player.speed;
+    if (keys["ArrowRight"] || keys["d"]) player.x += player.speed;
 
     player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
     player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
@@ -84,8 +73,8 @@ function checkWasteCollision() {
 
         if (distanceX < 45 && distanceY < 40) {
             waste.splice(i, 1);
-
             collectedWaste++;
+
             updateScore();
 
             messageDisplay.textContent =
@@ -93,6 +82,29 @@ function checkWasteCollision() {
                 " | Score: " + score;
         }
     }
+}
+
+function startTimer() {
+    if (timerInterval !== null) return;
+
+    timerInterval = setInterval(function() {
+        if (gameState !== "playing") return;
+
+        timeLeft--;
+        timerDisplay.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+            timeLeft = 0;
+            timerDisplay.textContent = 0;
+
+            gameState = "gameover";
+            clearInterval(timerInterval);
+            timerInterval = null;
+
+            messageDisplay.textContent =
+                "Time Up! Final Score: " + score;
+        }
+    }, 1000);
 }
 
 function drawGame() {
@@ -123,14 +135,19 @@ document.addEventListener("keyup", function(event) {
 
 startBtn.addEventListener("click", function() {
     if (gameState !== "playing") {
+        if (gameState === "gameover") return;
+
         gameState = "playing";
         messageDisplay.textContent = "Collect the ocean waste!";
+        startTimer();
     }
 });
 
 restartBtn.addEventListener("click", function() {
-    gameState = "ready";
+    clearInterval(timerInterval);
+    timerInterval = null;
 
+    gameState = "ready";
     score = 0;
     collectedWaste = 0;
     timeLeft = 120;
@@ -139,6 +156,7 @@ restartBtn.addEventListener("click", function() {
     player.y = 220;
 
     updateScore();
+
     levelDisplay.textContent = level;
     timerDisplay.textContent = timeLeft;
 
