@@ -1,12 +1,9 @@
-// OCEAN CLEANUP GAME
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const canvasWidth = canvas.width;
 const canvasHeight = canvas.height;
 
-// Game variables
 let gameState = "start";
 let score = 0;
 let level = 1;
@@ -17,8 +14,12 @@ const player = {
     x: 100,
     y: 220,
     width: 65,
-    height: 45
+    height: 45,
+    speed: 5
 };
+
+// Keyboard controls
+const keys = {};
 
 // Ocean background
 function drawOcean() {
@@ -46,10 +47,9 @@ function drawOcean() {
     }
 }
 
-// Draw player boat
+// Draw player
 function drawPlayer() {
 
-    // Boat body
     ctx.fillStyle = "#ff9f1c";
 
     ctx.beginPath();
@@ -62,8 +62,7 @@ function drawPlayer() {
     ctx.closePath();
     ctx.fill();
 
-    // Boat cabin
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "white";
 
     ctx.fillRect(
         player.x + 20,
@@ -72,7 +71,6 @@ function drawPlayer() {
         20
     );
 
-    // Cabin window
     ctx.fillStyle = "#0077b6";
 
     ctx.fillRect(
@@ -82,7 +80,6 @@ function drawPlayer() {
         10
     );
 
-    // Boat flag
     ctx.fillStyle = "red";
 
     ctx.fillRect(
@@ -100,14 +97,50 @@ function drawPlayer() {
     );
 }
 
-// Draw game state
-function drawStateMessage() {
+// Move player
+function movePlayer() {
 
-    ctx.textAlign = "center";
+    if (keys["ArrowUp"] || keys["w"]) {
+        player.y -= player.speed;
+    }
+
+    if (keys["ArrowDown"] || keys["s"]) {
+        player.y += player.speed;
+    }
+
+    if (keys["ArrowLeft"] || keys["a"]) {
+        player.x -= player.speed;
+    }
+
+    if (keys["ArrowRight"] || keys["d"]) {
+        player.x += player.speed;
+    }
+}
+
+// Keyboard events
+document.addEventListener("keydown", function(event) {
+
+    keys[event.key] = true;
+
+});
+
+document.addEventListener("keyup", function(event) {
+
+    keys[event.key] = false;
+
+});
+
+// Draw game
+function drawGame() {
+
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    drawOcean();
 
     if (gameState === "start") {
 
         ctx.fillStyle = "white";
+        ctx.textAlign = "center";
         ctx.font = "bold 32px Arial";
 
         ctx.fillText(
@@ -124,23 +157,15 @@ function drawStateMessage() {
             270
         );
     }
-}
 
-// Main game drawing
-function drawGame() {
+    if (gameState === "playing") {
 
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        movePlayer();
 
-    drawOcean();
-
-    if (gameState === "start") {
-        drawStateMessage();
         drawPlayer();
     }
 
-    else if (gameState === "playing") {
-        drawPlayer();
-    }
+    requestAnimationFrame(drawGame);
 }
 
 // Start game
@@ -149,9 +174,7 @@ function startGame() {
     gameState = "playing";
 
     document.getElementById("message").textContent =
-        "Ocean cleanup started!";
-
-    drawGame();
+        "Use Arrow Keys or WASD to move your boat!";
 }
 
 // Restart game
@@ -166,14 +189,16 @@ function restartGame() {
 
     gameState = "start";
 
+    for (let key in keys) {
+        keys[key] = false;
+    }
+
     document.getElementById("score").textContent = score;
     document.getElementById("level").textContent = level;
     document.getElementById("timer").textContent = timeLeft;
 
     document.getElementById("message").textContent =
         "Press START GAME to begin!";
-
-    drawGame();
 }
 
 // Button events
@@ -187,7 +212,7 @@ document.getElementById("restartBtn").addEventListener(
     restartGame
 );
 
-// Initial display
+// Start animation
 drawGame();
 
-console.log("Player Boat Created!");
+console.log("Player Movement Ready!");
