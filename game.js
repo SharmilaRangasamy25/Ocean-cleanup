@@ -95,6 +95,16 @@ function movePlayer() {
     player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
 }
 
+function completeLevel() {
+    gameState = "levelComplete";
+
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    messageDisplay.textContent =
+        "Congratulations! Level 1 Completed! Score: " + score;
+}
+
 function checkWasteCollision() {
     for (let i = waste.length - 1; i >= 0; i--) {
         const distanceX = Math.abs(player.x - waste[i].x);
@@ -109,6 +119,11 @@ function checkWasteCollision() {
             messageDisplay.textContent =
                 "Waste collected: " + collectedWaste +
                 " | Score: " + score;
+
+            if (collectedWaste === 6) {
+                completeLevel();
+                return;
+            }
         }
     }
 }
@@ -170,8 +185,11 @@ function drawGame() {
     if (gameState === "playing") {
         movePlayer();
         checkWasteCollision();
-        checkObstacleCollision();
-        checkWildlifeCollision();
+
+        if (gameState === "playing") {
+            checkObstacleCollision();
+            checkWildlifeCollision();
+        }
     }
 
     drawWildlife();
@@ -195,11 +213,9 @@ document.addEventListener("keyup", function(event) {
 });
 
 startBtn.addEventListener("click", function() {
-    if (gameState !== "playing") {
-        if (gameState === "gameover") return;
-
+    if (gameState === "ready") {
         gameState = "playing";
-        messageDisplay.textContent = "Collect the ocean waste!";
+        messageDisplay.textContent = "Collect all 6 waste items!";
         startTimer();
     }
 });
