@@ -128,6 +128,19 @@ function checkObstacleCollision() {
     }
 }
 
+function checkWildlifeCollision() {
+    for (let animal of wildlife) {
+        const distanceX = Math.abs(player.x - animal.x);
+        const distanceY = Math.abs(player.y - animal.y);
+
+        if (distanceX < 50 && distanceY < 40) {
+            messageDisplay.textContent =
+                "Careful! Protect the ocean wildlife!";
+            return;
+        }
+    }
+}
+
 function startTimer() {
     if (timerInterval !== null) return;
 
@@ -158,6 +171,7 @@ function drawGame() {
         movePlayer();
         checkWasteCollision();
         checkObstacleCollision();
+        checkWildlifeCollision();
     }
 
     drawWildlife();
