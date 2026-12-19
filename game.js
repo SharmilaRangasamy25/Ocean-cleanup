@@ -1,0 +1,1 @@
+console.log("Ocean Cleanup Game Started!");
