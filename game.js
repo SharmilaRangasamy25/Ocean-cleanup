@@ -27,6 +27,12 @@ const player = {
 const keys = {};
 let waste = [];
 
+const obstacles = [
+    { x: 300, y: 220, width: 55, height: 45 },
+    { x: 500, y: 100, width: 55, height: 45 },
+    { x: 650, y: 330, width: 55, height: 45 }
+];
+
 function createWaste() {
     waste = [
         { x: 250, y: 100, emoji: "🧴" },
@@ -56,6 +62,14 @@ function drawWaste() {
     });
 }
 
+function drawObstacles() {
+    ctx.font = "40px Arial";
+
+    obstacles.forEach(obstacle => {
+        ctx.fillText("🪨", obstacle.x, obstacle.y + obstacle.height);
+    });
+}
+
 function movePlayer() {
     if (keys["ArrowUp"] || keys["w"]) player.y -= player.speed;
     if (keys["ArrowDown"] || keys["s"]) player.y += player.speed;
@@ -80,6 +94,21 @@ function checkWasteCollision() {
             messageDisplay.textContent =
                 "Waste collected: " + collectedWaste +
                 " | Score: " + score;
+        }
+    }
+}
+
+function checkObstacleCollision() {
+    for (let obstacle of obstacles) {
+        const collision =
+            player.x < obstacle.x + obstacle.width &&
+            player.x + player.width > obstacle.x &&
+            player.y < obstacle.y + obstacle.height &&
+            player.y + player.height > obstacle.y;
+
+        if (collision) {
+            messageDisplay.textContent = "Warning! Rock obstacle nearby!";
+            return;
         }
     }
 }
@@ -113,8 +142,10 @@ function drawGame() {
     if (gameState === "playing") {
         movePlayer();
         checkWasteCollision();
+        checkObstacleCollision();
     }
 
+    drawObstacles();
     drawWaste();
     drawPlayer();
 
