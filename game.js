@@ -14,6 +14,8 @@ let score = 0;
 let level = 1;
 let timeLeft = 120;
 let collectedWaste = 0;
+let plasticCollected = 0;
+let metalCollected = 0;
 let timerInterval = null;
 
 const player = {
@@ -43,29 +45,29 @@ const wildlife = [
 function createWaste() {
     if (level === 1) {
         waste = [
-            { x: 250, y: 100, emoji: "🧴" },
-            { x: 400, y: 180, emoji: "🥤" },
-            { x: 550, y: 300, emoji: "🛍️" },
-            { x: 700, y: 120, emoji: "🧃" },
-            { x: 350, y: 380, emoji: "🥫" },
-            { x: 750, y: 400, emoji: "🧴" }
+            { x: 250, y: 100, emoji: "🧴", type: "plastic" },
+            { x: 400, y: 180, emoji: "🥤", type: "plastic" },
+            { x: 550, y: 300, emoji: "🛍️", type: "plastic" },
+            { x: 700, y: 120, emoji: "🧃", type: "plastic" },
+            { x: 350, y: 380, emoji: "🥫", type: "metal" },
+            { x: 750, y: 400, emoji: "🧴", type: "plastic" }
         ];
     } else {
         waste = [
-            { x: 180, y: 120, emoji: "🧴" },
-            { x: 350, y: 90, emoji: "🥤" },
-            { x: 520, y: 200, emoji: "🛍️" },
-            { x: 700, y: 250, emoji: "🧃" },
-            { x: 300, y: 400, emoji: "🥫" },
-            { x: 780, y: 400, emoji: "🧴" },
-            { x: 600, y: 80, emoji: "🥤" },
-            { x: 450, y: 350, emoji: "🛍️" }
+            { x: 180, y: 120, emoji: "🧴", type: "plastic" },
+            { x: 350, y: 90, emoji: "🥤", type: "plastic" },
+            { x: 520, y: 200, emoji: "🥫", type: "metal" },
+            { x: 700, y: 250, emoji: "🧃", type: "plastic" },
+            { x: 300, y: 400, emoji: "🥫", type: "metal" },
+            { x: 780, y: 400, emoji: "🧴", type: "plastic" },
+            { x: 600, y: 80, emoji: "🥫", type: "metal" },
+            { x: 450, y: 350, emoji: "🛍️", type: "plastic" }
         ];
     }
 }
 
 function updateScore() {
-    score = collectedWaste * 10;
+    score = plasticCollected * 10 + metalCollected * 20;
     scoreDisplay.textContent = score;
 }
 
@@ -115,7 +117,10 @@ function completeLevel() {
     if (level === 1) {
         level = 2;
         gameState = "ready";
+
         collectedWaste = 0;
+        plasticCollected = 0;
+        metalCollected = 0;
         timeLeft = 120;
 
         player.x = 100;
@@ -143,18 +148,25 @@ function checkWasteCollision() {
         const distanceY = Math.abs(player.y - waste[i].y);
 
         if (distanceX < 45 && distanceY < 40) {
-            waste.splice(i, 1);
+            const collectedItem = waste[i];
+
+            if (collectedItem.type === "plastic") {
+                plasticCollected++;
+            } else {
+                metalCollected++;
+            }
+
             collectedWaste++;
+            waste.splice(i, 1);
 
             updateScore();
 
             messageDisplay.textContent =
-                "Waste collected: " + collectedWaste +
+                "Plastic: " + plasticCollected +
+                " | Metal: " + metalCollected +
                 " | Score: " + score;
 
-            const target = level === 1 ? 6 : 8;
-
-            if (collectedWaste === target) {
+            if (waste.length === 0) {
                 completeLevel();
                 return;
             }
@@ -262,6 +274,8 @@ restartBtn.addEventListener("click", function() {
     gameState = "ready";
     score = 0;
     collectedWaste = 0;
+    plasticCollected = 0;
+    metalCollected = 0;
     level = 1;
     timeLeft = 120;
 
