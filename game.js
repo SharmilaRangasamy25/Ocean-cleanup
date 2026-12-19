@@ -9,6 +9,7 @@ const messageDisplay = document.getElementById("message");
 const startBtn = document.getElementById("startBtn");
 const restartBtn = document.getElementById("restartBtn");
 
+// GAME VARIABLES
 let score = 0;
 let level = 1;
 let timeLeft = 120;
@@ -23,8 +24,11 @@ let plasticCollected = 0;
 let metalCollected = 0;
 let precisionCollected = 0;
 
+let animationFrame = 0;
+
 const keys = {};
 
+// BOAT
 const boat = {
     x: 100,
     y: 220,
@@ -36,18 +40,73 @@ const boat = {
 let waste = [];
 let hazards = [];
 
+// OBSTACLES
 const obstacles = [
     { x: 200, y: 100, width: 70, height: 55 },
     { x: 430, y: 300, width: 80, height: 55 },
     { x: 680, y: 120, width: 70, height: 55 }
 ];
 
+// WILDLIFE
 const wildlife = [
     { x: 350, y: 80, emoji: "🐢" },
     { x: 550, y: 400, emoji: "🐬" },
     { x: 750, y: 300, emoji: "🐠" },
     { x: 300, y: 420, emoji: "🐟" }
 ];
+
+// SOUND SYSTEM
+let audioContext;
+
+function playSound(frequency, duration = 0.15) {
+
+    try {
+
+        if (!audioContext) {
+
+            audioContext = new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.frequency.value = frequency;
+        oscillator.type = "sine";
+
+        gain.gain.setValueAtTime(
+            0.15,
+            audioContext.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + duration
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start();
+
+        oscillator.stop(
+            audioContext.currentTime + duration
+        );
+
+    } catch (error) {
+
+        console.log("Sound is not available.");
+
+    }
+
+}
 
 // CREATE WASTE
 function createWaste() {
@@ -77,7 +136,9 @@ function createWaste() {
             { x: 550, y: 400, type: "metal", emoji: "🥫" },
             { x: 750, y: 100, type: "metal", emoji: "🥫" }
         ];
+
     }
+
 }
 
 // CREATE HAZARDS
@@ -109,13 +170,80 @@ function createHazards() {
             direction: 1
         }
     ];
+
+}
+
+// DRAW OCEAN BACKGROUND
+function drawOcean() {
+
+    const oceanGradient = ctx.createLinearGradient(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    oceanGradient.addColorStop(0, "#087ca7");
+    oceanGradient.addColorStop(0.5, "#075985");
+    oceanGradient.addColorStop(1, "#023e58");
+
+    ctx.fillStyle = oceanGradient;
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    // Wave lines
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 2;
+
+    for (let y = 50; y < canvas.height; y += 70) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(0, y);
+
+        ctx.quadraticCurveTo(
+            225,
+            y - 15,
+            450,
+            y
+        );
+
+        ctx.quadraticCurveTo(
+            675,
+            y + 15,
+            900,
+            y
+        );
+
+        ctx.stroke();
+
+    }
+
 }
 
 // DRAW BOAT
 function drawBoat() {
 
+    ctx.save();
+
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#ffffff";
+
     ctx.font = "45px Arial";
-    ctx.fillText("🚤", boat.x, boat.y + boat.height);
+
+    ctx.fillText(
+        "🚤",
+        boat.x,
+        boat.y + boat.height
+    );
+
+    ctx.restore();
+
 }
 
 // DRAW WASTE
@@ -123,10 +251,23 @@ function drawWaste() {
 
     waste.forEach(item => {
 
+        ctx.save();
+
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = "#ffffff";
+
         ctx.font = "28px Arial";
-        ctx.fillText(item.emoji, item.x, item.y);
+
+        ctx.fillText(
+            item.emoji,
+            item.x,
+            item.y
+        );
+
+        ctx.restore();
 
     });
+
 }
 
 // DRAW OBSTACLES
@@ -135,9 +276,15 @@ function drawObstacles() {
     obstacles.forEach(item => {
 
         ctx.font = "45px Arial";
-        ctx.fillText("🪨", item.x, item.y + item.height);
+
+        ctx.fillText(
+            "🪨",
+            item.x,
+            item.y + item.height
+        );
 
     });
+
 }
 
 // DRAW WILDLIFE
@@ -146,15 +293,26 @@ function drawWildlife() {
     wildlife.forEach(item => {
 
         ctx.font = "30px Arial";
-        ctx.fillText(item.emoji, item.x, item.y);
+
+        ctx.fillText(
+            item.emoji,
+            item.x,
+            item.y
+        );
 
     });
+
 }
 
-// DRAW HAZARDS
+// DRAW HAZARDS WITH GLOW
 function drawHazards() {
 
     hazards.forEach(item => {
+
+        ctx.save();
+
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = item.color;
 
         ctx.beginPath();
 
@@ -169,7 +327,10 @@ function drawHazards() {
         ctx.fillStyle = item.color;
         ctx.fill();
 
+        ctx.restore();
+
     });
+
 }
 
 // UPDATE HAZARDS
@@ -189,6 +350,7 @@ function updateHazards() {
         }
 
     });
+
 }
 
 // CHECK HAZARD COLLISION
@@ -214,6 +376,7 @@ function checkHazardCollision() {
         }
 
     });
+
 }
 
 // BOAT MOVEMENT
@@ -236,7 +399,6 @@ function moveBoat() {
     }
 
     // Canvas boundaries
-
     if (boat.x < 0) {
         boat.x = 0;
     }
@@ -252,9 +414,10 @@ function moveBoat() {
     if (boat.y + boat.height > canvas.height) {
         boat.y = canvas.height - boat.height;
     }
+
 }
 
-// PRECISION WASTE COLLECTION
+// PRECISION COLLECTION
 function checkWasteCollision() {
 
     const boatCenterX = boat.x + boat.width / 2;
@@ -292,6 +455,8 @@ function checkWasteCollision() {
 
             waste.splice(i, 1);
 
+            playSound(650, 0.2);
+
             messageDisplay.textContent =
                 "Precise collection! +Score";
 
@@ -306,9 +471,10 @@ function checkWasteCollision() {
         completeLevel();
 
     }
+
 }
 
-// UPDATE SCORE AND HUD
+// UPDATE DISPLAY
 function updateDisplay() {
 
     scoreDisplay.textContent = score;
@@ -317,10 +483,11 @@ function updateDisplay() {
 
 }
 
-// LEVEL COMPLETION AND WIN STATE
+// COMPLETE LEVEL AND WIN
 function completeLevel() {
 
     gameRunning = false;
+
     clearInterval(timerInterval);
 
     if (level === 1) {
@@ -344,8 +511,11 @@ function completeLevel() {
 
         levelComplete = true;
 
+        playSound(850, 0.5);
+
         messageDisplay.textContent =
-            "YOU WIN! Ocean Cleanup Completed! Final Score: " + score;
+            "YOU WIN! Ocean Cleanup Completed! Final Score: " +
+            score;
 
     }
 
@@ -378,6 +548,8 @@ function drawGame() {
         canvas.height
     );
 
+    drawOcean();
+
     drawWildlife();
 
     drawObstacles();
@@ -389,6 +561,8 @@ function drawGame() {
     drawBoat();
 
     updateGame();
+
+    animationFrame++;
 
     requestAnimationFrame(drawGame);
 
@@ -432,7 +606,11 @@ function startTimer() {
 // START GAME
 function startGame() {
 
-    if (gameOver || levelComplete || gameRunning) {
+    if (
+        gameOver ||
+        levelComplete ||
+        gameRunning
+    ) {
         return;
     }
 
@@ -470,6 +648,7 @@ function restartGame() {
     }
 
     createWaste();
+
     createHazards();
 
     updateDisplay();
