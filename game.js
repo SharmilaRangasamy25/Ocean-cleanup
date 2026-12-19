@@ -19,14 +19,14 @@ const player = {
 
 const keys = {};
 
-// Floating waste objects
-const wastes = [
-    { x: 250, y: 100, type: "🧴" },
-    { x: 420, y: 180, type: "🥫" },
-    { x: 650, y: 100, type: "🧴" },
-    { x: 350, y: 350, type: "🥤" },
-    { x: 750, y: 370, type: "🥫" },
-    { x: 550, y: 280, type: "🧴" }
+// Floating waste
+let wastes = [
+    { x: 250, y: 100, type: "🧴", size: 30 },
+    { x: 420, y: 180, type: "🥫", size: 30 },
+    { x: 650, y: 100, type: "🧴", size: 30 },
+    { x: 350, y: 350, type: "🥤", size: 30 },
+    { x: 750, y: 370, type: "🥫", size: 30 },
+    { x: 550, y: 280, type: "🧴", size: 30 }
 ];
 
 // Ocean background
@@ -55,7 +55,7 @@ function drawOcean() {
     }
 }
 
-// Draw player boat
+// Draw player
 function drawPlayer() {
 
     ctx.fillStyle = "#ff9f1c";
@@ -79,7 +79,7 @@ function drawPlayer() {
     ctx.fillRect(player.x + 45, player.y - 17, 12, 7);
 }
 
-// Draw floating waste
+// Draw waste
 function drawWaste() {
 
     ctx.font = "30px Arial";
@@ -92,6 +92,35 @@ function drawWaste() {
             waste.x,
             waste.y
         );
+    }
+}
+
+// Check waste collision
+function checkWasteCollision() {
+
+    for (let i = wastes.length - 1; i >= 0; i--) {
+
+        let waste = wastes[i];
+
+        let distanceX = Math.abs(
+            (player.x + player.width / 2) - waste.x
+        );
+
+        let distanceY = Math.abs(
+            (player.y + player.height / 2) - waste.y
+        );
+
+        if (distanceX < 45 && distanceY < 40) {
+
+            wastes.splice(i, 1);
+
+            score += 10;
+
+            document.getElementById("score").textContent = score;
+
+            document.getElementById("message").textContent =
+                "Great! Waste collected!";
+        }
     }
 }
 
@@ -115,18 +144,15 @@ function movePlayer() {
     }
 
     checkBoundary();
+    checkWasteCollision();
 }
 
 // Boundary collision
 function checkBoundary() {
 
-    if (player.x < 0) {
-        player.x = 0;
-    }
+    if (player.x < 0) player.x = 0;
 
-    if (player.y < 17) {
-        player.y = 17;
-    }
+    if (player.y < 17) player.y = 17;
 
     if (player.x + player.width > canvasWidth) {
         player.x = canvasWidth - player.width;
@@ -137,7 +163,7 @@ function checkBoundary() {
     }
 }
 
-// Keyboard events
+// Keyboard controls
 document.addEventListener("keydown", function(event) {
     keys[event.key] = true;
 });
@@ -193,7 +219,7 @@ function startGame() {
     gameState = "playing";
 
     document.getElementById("message").textContent =
-        "Collect the floating waste and save the ocean!";
+        "Collect floating waste and save the ocean!";
 }
 
 // Restart game
@@ -205,6 +231,15 @@ function restartGame() {
 
     player.x = 100;
     player.y = 220;
+
+    wastes = [
+        { x: 250, y: 100, type: "🧴", size: 30 },
+        { x: 420, y: 180, type: "🥫", size: 30 },
+        { x: 650, y: 100, type: "🧴", size: 30 },
+        { x: 350, y: 350, type: "🥤", size: 30 },
+        { x: 750, y: 370, type: "🥫", size: 30 },
+        { x: 550, y: 280, type: "🧴", size: 30 }
+    ];
 
     gameState = "start";
 
@@ -231,7 +266,7 @@ document.getElementById("restartBtn").addEventListener(
     restartGame
 );
 
-// Initial display
+// Start animation
 drawGame();
 
-console.log("Floating Waste Created!");
+console.log("Waste Collection Collision Ready!");
