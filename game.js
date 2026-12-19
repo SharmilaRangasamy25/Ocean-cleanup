@@ -42,6 +42,12 @@ const wildlife = [
     { x: 200, y: 400, emoji: "🐟" }
 ];
 
+const hazards = [
+    { x: 250, y: 250, radius: 18, color: "red", speed: 2, direction: 1 },
+    { x: 500, y: 350, radius: 18, color: "orange", speed: 2, direction: -1 },
+    { x: 700, y: 180, radius: 18, color: "blue", speed: 1.5, direction: 1 }
+];
+
 function createWaste() {
     if (level === 1) {
         waste = [
@@ -98,6 +104,43 @@ function drawWildlife() {
     wildlife.forEach(animal => {
         ctx.fillText(animal.emoji, animal.x, animal.y);
     });
+}
+
+function updateHazards() {
+    hazards.forEach(hazard => {
+        hazard.x += hazard.speed * hazard.direction;
+
+        if (hazard.x > 850 || hazard.x < 50) {
+            hazard.direction *= -1;
+        }
+    });
+}
+
+function drawHazards() {
+    hazards.forEach(hazard => {
+        ctx.beginPath();
+        ctx.arc(hazard.x, hazard.y, hazard.radius, 0, Math.PI * 2);
+        ctx.fillStyle = hazard.color;
+        ctx.fill();
+        ctx.closePath();
+    });
+}
+
+function checkHazardCollision() {
+    for (let hazard of hazards) {
+        const distanceX = player.x + player.width / 2 - hazard.x;
+        const distanceY = player.y + player.height / 2 - hazard.y;
+
+        const distance = Math.sqrt(
+            distanceX * distanceX + distanceY * distanceY
+        );
+
+        if (distance < hazard.radius + 30) {
+            messageDisplay.textContent =
+                "Warning! Moving ocean hazard nearby!";
+            return;
+        }
+    }
 }
 
 function movePlayer() {
@@ -230,17 +273,21 @@ function drawGame() {
 
     if (gameState === "playing") {
         movePlayer();
+        updateHazards();
+
         checkWasteCollision();
 
         if (gameState === "playing") {
             checkObstacleCollision();
             checkWildlifeCollision();
+            checkHazardCollision();
         }
     }
 
     drawWildlife();
     drawObstacles();
     drawWaste();
+    drawHazards();
     drawPlayer();
 
     requestAnimationFrame(drawGame);
@@ -281,6 +328,10 @@ restartBtn.addEventListener("click", function() {
 
     player.x = 100;
     player.y = 220;
+
+    hazards[0].x = 250;
+    hazards[1].x = 500;
+    hazards[2].x = 700;
 
     updateScore();
 
