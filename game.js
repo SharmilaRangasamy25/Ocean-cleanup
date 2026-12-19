@@ -278,14 +278,17 @@ function startTimer() {
             updateDisplay();
 
             if (timeLeft <= 0) {
-                gameRunning = false;
-                gameOver = true;
+    gameRunning = false;
+    gameOver = true;
 
-                messageDisplay.textContent =
-                    "Time is over! Game Over! Click Restart.";
-                
-                clearInterval(timerInterval);
-            }
+    clearInterval(timerInterval);
+
+    messageDisplay.textContent =
+        "GAME OVER! Time is up! Final Score: " + score +
+        ". Click Restart to play again.";
+
+    updateDisplay();
+}
         }
     }, 1000);
 }
