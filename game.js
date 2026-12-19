@@ -9,7 +9,6 @@ let score = 0;
 let level = 1;
 let timeLeft = 120;
 
-// Player boat
 const player = {
     x: 100,
     y: 220,
@@ -18,7 +17,6 @@ const player = {
     speed: 5
 };
 
-// Keyboard controls
 const keys = {};
 
 // Ocean background
@@ -53,48 +51,22 @@ function drawPlayer() {
     ctx.fillStyle = "#ff9f1c";
 
     ctx.beginPath();
-
     ctx.moveTo(player.x, player.y + 15);
     ctx.lineTo(player.x + player.width, player.y + 15);
     ctx.lineTo(player.x + player.width - 12, player.y + player.height);
     ctx.lineTo(player.x + 12, player.y + player.height);
-
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = "white";
-
-    ctx.fillRect(
-        player.x + 20,
-        player.y - 5,
-        27,
-        20
-    );
+    ctx.fillRect(player.x + 20, player.y - 5, 27, 20);
 
     ctx.fillStyle = "#0077b6";
-
-    ctx.fillRect(
-        player.x + 27,
-        player.y,
-        13,
-        10
-    );
+    ctx.fillRect(player.x + 27, player.y, 13, 10);
 
     ctx.fillStyle = "red";
-
-    ctx.fillRect(
-        player.x + 42,
-        player.y - 17,
-        3,
-        15
-    );
-
-    ctx.fillRect(
-        player.x + 45,
-        player.y - 17,
-        12,
-        7
-    );
+    ctx.fillRect(player.x + 42, player.y - 17, 3, 15);
+    ctx.fillRect(player.x + 45, player.y - 17, 12, 7);
 }
 
 // Move player
@@ -115,19 +87,37 @@ function movePlayer() {
     if (keys["ArrowRight"] || keys["d"]) {
         player.x += player.speed;
     }
+
+    checkBoundary();
 }
 
-// Keyboard events
+// Boundary collision
+function checkBoundary() {
+
+    if (player.x < 0) {
+        player.x = 0;
+    }
+
+    if (player.y < 17) {
+        player.y = 17;
+    }
+
+    if (player.x + player.width > canvasWidth) {
+        player.x = canvasWidth - player.width;
+    }
+
+    if (player.y + player.height > canvasHeight) {
+        player.y = canvasHeight - player.height;
+    }
+}
+
+// Keyboard controls
 document.addEventListener("keydown", function(event) {
-
     keys[event.key] = true;
-
 });
 
 document.addEventListener("keyup", function(event) {
-
     keys[event.key] = false;
-
 });
 
 // Draw game
@@ -156,12 +146,13 @@ function drawGame() {
             canvasWidth / 2,
             270
         );
+
+        drawPlayer();
     }
 
     if (gameState === "playing") {
 
         movePlayer();
-
         drawPlayer();
     }
 
@@ -201,7 +192,7 @@ function restartGame() {
         "Press START GAME to begin!";
 }
 
-// Button events
+// Buttons
 document.getElementById("startBtn").addEventListener(
     "click",
     startGame
@@ -215,4 +206,4 @@ document.getElementById("restartBtn").addEventListener(
 // Start animation
 drawGame();
 
-console.log("Player Movement Ready!");
+console.log("Boundary Collision Ready!");
