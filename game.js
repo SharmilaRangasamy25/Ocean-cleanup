@@ -33,6 +33,13 @@ const obstacles = [
     { x: 650, y: 330, width: 55, height: 45 }
 ];
 
+const wildlife = [
+    { x: 180, y: 80, emoji: "🐢" },
+    { x: 450, y: 250, emoji: "🐬" },
+    { x: 780, y: 180, emoji: "🐠" },
+    { x: 200, y: 400, emoji: "🐟" }
+];
+
 function createWaste() {
     waste = [
         { x: 250, y: 100, emoji: "🧴" },
@@ -67,6 +74,14 @@ function drawObstacles() {
 
     obstacles.forEach(obstacle => {
         ctx.fillText("🪨", obstacle.x, obstacle.y + obstacle.height);
+    });
+}
+
+function drawWildlife() {
+    ctx.font = "35px Arial";
+
+    wildlife.forEach(animal => {
+        ctx.fillText(animal.emoji, animal.x, animal.y);
     });
 }
 
@@ -145,6 +160,7 @@ function drawGame() {
         checkObstacleCollision();
     }
 
+    drawWildlife();
     drawObstacles();
     drawWaste();
     drawPlayer();
